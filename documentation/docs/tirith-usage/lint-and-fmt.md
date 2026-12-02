@@ -38,7 +38,7 @@ disagree, and it catches the class of mistake that otherwise reaches CI looking 
 infrastructure violation:
 
 - a condition `type` that does not exist, against the closed list of
-  [thirteen conditions](../tirith-reference/evaluators.md)
+  [sixteen conditions](../tirith-reference/evaluators.md)
 - a `provider_args` key that belongs to a different provider than the one in
   `meta.required_provider`
 - an evaluator that `eval_expression` never names, so it is computed and then discarded

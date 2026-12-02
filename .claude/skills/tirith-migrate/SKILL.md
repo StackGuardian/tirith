@@ -13,7 +13,7 @@ and gates nothing. **This skill exists to say which is which before any JSON is 
 ## Vocabulary comes from `tirith-policies`
 
 Do not translate from memory. Read `../tirith-policies/reference/schema.md` for the closed list of
-providers, operations, argument keys and the thirteen condition types. If that skill is not
+providers, operations, argument keys and the sixteen condition types. If that skill is not
 installed, fetch `https://stackguardian.github.io/tirith/llms.txt` and follow it to the schema
 page. Everything below assumes that vocabulary.
 

@@ -10,7 +10,7 @@ exit `3` at tolerance `0`, exit `1` at tolerance `1`. The tolerance shown per st
 to pair with the guard.
 
 Read `../../tirith-policies/reference/schema.md` for the closed condition list. There is no
-`Exists`, no `Matches`, no `In` and no `NotRegexMatch`.
+`Exists`, no `Matches` and no `In`.
 
 ---
 

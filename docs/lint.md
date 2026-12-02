@@ -11,7 +11,7 @@ registries rather than a copy of them:
 
 | Finding | Severity | Why it matters |
 | --- | --- | --- |
-| `condition.type` is not one of the thirteen evaluators | error | The engine fails the check with a message, exit 3, and `errors` stays empty; a job sees a violation |
+| `condition.type` is not one of the sixteen evaluators | error | The engine fails the check with a message, exit 3, and `errors` stays empty; a job sees a violation |
 | `meta.required_provider` missing or unknown | error | The engine looks for a provider named `core`, which does not exist |
 | `provider_args.operation_type` missing or not one the provider has | error | |
 | A required argument of the operation missing | error | |

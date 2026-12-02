@@ -8,7 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-
 ## [1.3.0] - 2026-12-02
 
 ### Added
@@ -26,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `terraform_plan`: a bare-string `exclude_resource_types` now matches whole types. It is split
   on commas and spaces, and each entry must match the type exactly or as a glob. Before, it was a
-  substring test, so `"aws_s3_bucket_policy"` excluded `aws_s3_bucket` as well.
+  substring test, so `"aws_s3_bucket_policy"` excluded `aws_s3_bucket` as well. (#422)
 - `kubernetes`: a policy missing `kubernetes_kind` or `attribute_path` now reports the error.
   Before, the error was dropped and the evaluator produced no result. (#413)
 - `json`, `kubernetes`, `terraform_plan`: the "operation_type is not supported" error now quotes
