@@ -149,9 +149,18 @@ def _is_resource_type_selected(
     """
     if resource_type_pattern == resource_type:
         return True
-    if not fnmatchcase(resource_type, resource_type_pattern):
+    if not isinstance(resource_type_pattern, str) or not fnmatchcase(resource_type, resource_type_pattern):
         return False
     return not any(fnmatchcase(resource_type, excluded) for excluded in exclude_resource_types)
+
+
+def _normalize_exclude_resource_types(exclude_resource_types) -> List[str]:
+    """Accept a bare string as a one-item list and drop non-string entries such as null."""
+    if isinstance(exclude_resource_types, str):
+        return [exclude_resource_types]
+    if not isinstance(exclude_resource_types, list):
+        return []
+    return [excluded for excluded in exclude_resource_types if isinstance(excluded, str)]
 
 
 def provide(provider_inputs, input_data):
@@ -160,7 +169,7 @@ def provide(provider_inputs, input_data):
     input_resource_change_attrs = {}
     input_type = provider_inputs["operation_type"]
     resource_changes = input_data.get("resource_changes")
-    exclude_resource_types = provider_inputs.get("exclude_resource_types", [])
+    exclude_resource_types = _normalize_exclude_resource_types(provider_inputs.get("exclude_resource_types"))
 
     if not resource_changes:
         outputs.append(

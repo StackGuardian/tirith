@@ -136,3 +136,56 @@ def test_glob_count():
 def test_glob_is_case_sensitive():
     outputs = handler.provide({"operation_type": "count", "terraform_resource_type": "AZURERM_*"}, MIXED_PLAN)
     assert outputs[0]["value"] == 0
+
+
+def _selected_addresses(resource_type, exclude_resource_types):
+    outputs = handler.provide(
+        {
+            "operation_type": "attribute",
+            "terraform_resource_type": resource_type,
+            "terraform_resource_attribute": "tags",
+            "exclude_resource_types": exclude_resource_types,
+        },
+        MIXED_PLAN,
+    )
+    return [item["context"]["resource_address"] for item in outputs if "context" in item]
+
+
+def test_bare_string_exclude_is_one_type():
+    # The policy builder saves a bare word as a string; it must not be read one character at a time.
+    assert "azurerm_role_assignment.reader" not in _selected_addresses("*", "azurerm_role_assignment")
+    assert _selected_addresses("azurerm_*", "azurerm_role_*") == [
+        "azurerm_resource_group.tagged",
+        "azurerm_resource_group.untagged",
+    ]
+
+
+def test_bare_string_exclude_policy_passes_with_star():
+    plan = {
+        "resource_changes": [
+            _change("azurerm_resource_group", "tagged", {"tags": {"vaUCID": "1"}}),
+            _change("azurerm_role_assignment", "reader", {"role_definition_name": "Reader"}),
+        ]
+    }
+    policy = _required_tag_policy("*", exclude_resource_types="azurerm_role_assignment")
+    policy["evaluators"][0]["condition"]["error_tolerance"] = 0
+    assert start_policy_evaluation_from_dict(policy, plan)["final_result"] is True
+
+
+def test_null_exclude_entries_are_ignored():
+    assert _selected_addresses("azurerm_*", [None, "azurerm_role_assignment"]) == [
+        "azurerm_resource_group.tagged",
+        "azurerm_resource_group.untagged",
+    ]
+
+
+def test_null_exclude_list_excludes_nothing():
+    assert len(_selected_addresses("*", None)) == 5
+
+
+def test_null_resource_type_is_not_found():
+    outputs = handler.provide(
+        {"operation_type": "attribute", "terraform_resource_type": None, "terraform_resource_attribute": "tags"},
+        MIXED_PLAN,
+    )
+    assert [item["value"].severity_value for item in outputs] == [1]
