@@ -8,6 +8,8 @@ Value = 2, When an attribute of a resource is not found
 
 # input->(list ["a.b","c", "d"],value of resource)
 # returns->[any, any, any]
+import re
+from fnmatch import fnmatchcase
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 import pydash
 
@@ -131,13 +133,44 @@ def _resource_context(
     )
 
 
+def _is_resource_type_selected(
+    resource_type_pattern: str, resource_type: str, exclude_resource_types: List[str]
+) -> bool:
+    """
+    Decide whether a resource change is selected by `terraform_resource_type`.
+
+    The pattern is an exact type or a glob (`*` matches everything, `azurerm_*` matches every
+    azurerm type). `exclude_resource_types` entries may be globs too, and apply only when the
+    pattern is not the exact type.
+
+    :param resource_type_pattern:  The `terraform_resource_type` of the provider args
+    :param resource_type:          The type of the resource change
+    :param exclude_resource_types: The `exclude_resource_types` of the provider args
+    :return:                       True if the resource change should be evaluated
+    """
+    if resource_type_pattern == resource_type:
+        return True
+    if not isinstance(resource_type_pattern, str) or not fnmatchcase(resource_type, resource_type_pattern):
+        return False
+    return not any(fnmatchcase(resource_type, excluded) for excluded in exclude_resource_types)
+
+
+def _normalize_exclude_resource_types(exclude_resource_types) -> List[str]:
+    """Split a bare string on commas and spaces, and drop non-string entries such as null."""
+    if isinstance(exclude_resource_types, str):
+        return [excluded for excluded in re.split(r"[,\s]+", exclude_resource_types) if excluded]
+    if not isinstance(exclude_resource_types, list):
+        return []
+    return [excluded for excluded in exclude_resource_types if isinstance(excluded, str)]
+
+
 def provide(provider_inputs, input_data):
     # """Provides the value of the attribute from the input_data"""
     outputs = []
     input_resource_change_attrs = {}
     input_type = provider_inputs["operation_type"]
     resource_changes = input_data.get("resource_changes")
-    exclude_resource_types = provider_inputs.get("exclude_resource_types", [])
+    exclude_resource_types = _normalize_exclude_resource_types(provider_inputs.get("exclude_resource_types"))
 
     if not resource_changes:
         outputs.append(
@@ -158,10 +191,7 @@ def provide(provider_inputs, input_data):
         is_attribute_found = False
 
         for resource_change in resource_changes:
-            # Skip if resource type is in exclude_resource_types when using wildcard
-            if resource_type == "*" and resource_change["type"] in exclude_resource_types:
-                continue
-            if resource_type in (resource_change["type"], "*"):
+            if _is_resource_type_selected(resource_type, resource_change["type"], exclude_resource_types):
                 is_resource_found = True
                 input_resource_change_attrs = resource_change["change"]["after"]
                 # [local_is_found_attribute] (local scope)
@@ -241,10 +271,7 @@ def provide(provider_inputs, input_data):
         resource_type = provider_inputs["terraform_resource_type"]
         is_resource_type_found = False
         for resource_change in resource_changes:
-            # Skip if resource type is in exclude_resource_types when using wildcard
-            if resource_type == "*" and resource_change["type"] in exclude_resource_types:
-                continue
-            if resource_type in (resource_change["type"], "*"):
+            if _is_resource_type_selected(resource_type, resource_change["type"], exclude_resource_types):
                 is_resource_type_found = True
                 for action in resource_change["change"]["actions"]:
                     outputs.append(
@@ -274,10 +301,7 @@ def provide(provider_inputs, input_data):
         resource_meta = {}
         resource_type = provider_inputs["terraform_resource_type"]
         for resource_change in resource_changes:
-            # Skip if resource type is in exclude_resource_types when using wildcard
-            if resource_type == "*" and resource_change["type"] in exclude_resource_types:
-                continue
-            if resource_type in (resource_change["type"], "*"):
+            if _is_resource_type_selected(resource_type, resource_change["type"], exclude_resource_types):
                 # No need to check if the resource is not found
                 # because the count of a resource can be zero
                 resource_meta = resource_change
