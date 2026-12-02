@@ -15,8 +15,8 @@ Not from PyPI. `pip install tirith` installs an **unrelated project**; `py-tirit
 `setup.py` name and is not published. Install from git, pinned to a tag:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
-tirith --version   # 1.2.1
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
+tirith --version   # 1.3.0
 ```
 
 ## The one rule

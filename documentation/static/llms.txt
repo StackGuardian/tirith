@@ -23,7 +23,7 @@ Without `--fail-on-error`, Tirith reports findings but does not fail the job.
 - **Not on PyPI.** `pip install tirith` installs an unrelated project of the same name, and
   `pip install py-tirith` finds nothing. The package name in `setup.py` is `py-tirith` and it
   is not published. Install from git:
-  `pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"`
+  `pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"`
 - **The interactive interface needs an extra**, and the same git URL:
   `pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git'`, then
   `tirith ui`. Requires Python 3.9; Tirith itself supports 3.8 and newer.

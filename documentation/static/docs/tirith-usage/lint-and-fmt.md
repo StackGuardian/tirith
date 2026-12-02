@@ -16,7 +16,7 @@ tirith fmt .tirith/policies     # rewrite it into the canonical layout
 Both commands shipped in `1.2.1`. On `1.2.0` or earlier, upgrade:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 ## `tirith lint`
