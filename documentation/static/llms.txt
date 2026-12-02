@@ -23,7 +23,7 @@ Without `--fail-on-error`, Tirith reports findings but does not fail the job.
 - **Not on PyPI.** `pip install tirith` installs an unrelated project of the same name, and
   `pip install py-tirith` finds nothing. The package name in `setup.py` is `py-tirith` and it
   is not published. Install from git:
-  `pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"`
+  `pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"`
 - **The interactive interface needs an extra**, and the same git URL:
   `pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git'`, then
   `tirith ui`. Requires Python 3.9; Tirith itself supports 3.8 and newer.
@@ -44,9 +44,9 @@ Without `--fail-on-error`, Tirith reports findings but does not fail the job.
   `stackguardian/kubernetes`, `stackguardian/infracost`, `stackguardian/json`,
   `stackguardian/sg_workflow`. There is no CloudFormation provider; a CloudFormation template
   is read as a JSON document by the `json` provider.
-- **Thirteen condition types ship**: Equals, NotEquals, GreaterThan, GreaterThanEqualTo,
+- **Sixteen condition types ship**: Equals, NotEquals, GreaterThan, GreaterThanEqualTo,
   LessThan, LessThanEqualTo, Contains, NotContains, ContainedIn, NotContainedIn, IsEmpty,
-  IsNotEmpty, RegexMatch.
+  IsNotEmpty, RegexMatch, NotRegexMatch, StartsWith, EndsWith. The last three ship from 1.3.0.
 - **The argument key differs per provider, and a wrong key is ignored rather than rejected.**
   `terraform_plan` reads `terraform_resource_attribute` alongside `terraform_resource_type`;
   `kubernetes` reads `attribute_path` alongside `kubernetes_kind`; `json` reads `key_path`;
@@ -83,7 +83,7 @@ https://stackguardian.github.io/tirith/llms-full.txt
 ## Working in a repository that uses Tirith
 
 If you are a coding agent about to write a policy, install the skill pack first. It is the
-closed vocabulary: thirteen condition types, the argument key each provider reads, and the
+closed vocabulary: sixteen condition types, the argument key each provider reads, and the
 instruction to run a policy against a document that should fail before calling it done.
 
 ```
@@ -108,7 +108,7 @@ documentation/static/skill.sh in the repository.
 
 - [Policy reference](https://stackguardian.github.io/tirith/docs/tirith-policies/tirith-policy-reference/): field-by-field reference for the policy file format.
 - [Policy structure](https://stackguardian.github.io/tirith/docs/tirith-policies/tirith-policy-structure/): meta, evaluators and eval_expression, and how they combine.
-- [Evaluators and conditions](https://stackguardian.github.io/tirith/docs/tirith-reference/evaluators/): all thirteen condition types, their parameters and their messages.
+- [Evaluators and conditions](https://stackguardian.github.io/tirith/docs/tirith-reference/evaluators/): all sixteen condition types, their parameters and their messages.
 - [Evaluation expressions](https://stackguardian.github.io/tirith/docs/tirith-reference/eval-expressions/): the boolean grammar that combines evaluator results into one verdict.
 - [Policy conditions](https://stackguardian.github.io/tirith/docs/tirith-policies/tirith-policy-conditions/): condition types by the kind of value they compare.
 - [Error tolerance](https://stackguardian.github.io/tirith/docs/tirith-policies/tirith-policy-error-tolerance/): how a missing key is handled, and why a skip is not a pass.

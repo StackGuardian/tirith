@@ -88,7 +88,7 @@ with a small context window pays for only what the task needs.
 | File | |
 |---|---|
 | `SKILL.md` | Turning an intent into valid policy JSON: provider, operation, condition, expression |
-| `reference/schema.md` | The closed vocabulary. Thirteen condition types, each provider's operations, and the argument key that differs per provider |
+| `reference/schema.md` | The closed vocabulary. Sixteen condition types, each provider's operations, and the argument key that differs per provider |
 | `reference/validate.md` | The mistakes that produce a policy which looks right and gates nothing |
 | `reference/verdicts.md` | Reading a result document and an exit code |
 | `reference/terraform-plan.md` | The Terraform and OpenTofu plan provider |

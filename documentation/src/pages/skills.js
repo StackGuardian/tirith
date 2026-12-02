@@ -113,7 +113,7 @@ const FEATURED = {
       id: 'gate',
       label: 'What it writes into the job',
       command:
-        'pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"\n' +
+        'pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"\n' +
         'tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error',
     },
   ],
@@ -148,7 +148,7 @@ const SKILLS = [
     group: 'Write and check',
     items: [
       ['Author a policy', 'SKILL.md', 'Turn an intent, “every resource needs an owner tag”, into valid policy JSON: the provider, the operation, the condition and the expression that ties them together.'],
-      ['The schema', 'reference/schema.md', 'The closed vocabulary. Thirteen condition types, each provider’s operations, and the argument key that differs per provider, which is the one an agent otherwise invents.'],
+      ['The schema', 'reference/schema.md', 'The closed vocabulary. Sixteen condition types, each provider’s operations, and the argument key that differs per provider, which is the one an agent otherwise invents.'],
       ['Validate it', 'reference/validate.md', 'The trap classes that produce a policy which looks right and gates nothing, and why a clean shape is not a working rule. tirith lint runs that same check from the command line, and tirith ui runs it as you type.'],
       ['Run it and read the verdict', 'reference/verdicts.md', 'Exit 0, 1 and 3 and what each should do to a job, why final_result: null is not a pass, and how to find the resource behind a failure.'],
       ['Prove it works', 'examples/required-tags/', 'A policy, a plan that fails it and a plan that passes it. The agent runs both before it hands anything back, because a rule only ever seen passing is untested.'],

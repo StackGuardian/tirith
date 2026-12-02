@@ -15,8 +15,8 @@ Not from PyPI. `pip install tirith` installs an **unrelated project**; `py-tirit
 `setup.py` name and is not published. Install from git, pinned to a tag:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
-tirith --version   # 1.2.1
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
+tirith --version   # 1.3.0
 ```
 
 ## The one rule
@@ -55,7 +55,7 @@ Decide these four in order. Guessing any of them is the main source of silently 
 2. **Operation.** Each provider exposes a closed set: `reference/schema.md`.
 3. **Key naming the value.** It differs per provider, and a wrong key is *ignored, not rejected*,
    so the check reads nothing and passes: `reference/schema.md`.
-4. **Condition.** Thirteen, listed in `reference/schema.md`. There is no `Exists`.
+4. **Condition.** Sixteen, listed in `reference/schema.md`. There is no `Exists`.
 
 ```json
 {
@@ -117,7 +117,7 @@ tirith -policy-path policy.json -input-path should-pass.json --fail-on-error; ec
 ## Before you hand it back
 
 1. Does `eval_expression` reference every evaluator you wrote?
-2. Is every `condition.type` in the closed list of thirteen?
+2. Is every `condition.type` in the closed list of sixteen?
 3. Is the argument key the one this provider reads?
 4. Is `error_tolerance`, if used, inside `condition`?
 5. Did you **run it** against a document that should fail it, and did it exit `3`?

@@ -18,7 +18,7 @@ directory. JSON that is not a policy is skipped, so pointing it at a directory h
 documents is safe.
 
 **It ships from 1.2.1.** `tirith lint` and `tirith fmt` are not in `1.2.0`; upgrade with
-`pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"`.
+`pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"`.
 
 `tirith fmt` rewrites a policy into the canonical layout, and `tirith fmt --check` exits `3` if
 a file would change. Neither command needs a plan document, which is why both work in a

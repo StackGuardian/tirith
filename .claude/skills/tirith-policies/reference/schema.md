@@ -21,15 +21,17 @@ python -c "from tirith.core.evaluators import EVALUATORS_DICT; print(sorted(EVAL
 | `evaluators[]` | yes | Each needs `id`, `provider_args`, `condition` |
 | `eval_expression` | yes | Combines evaluator ids with `&&`, `\|\|`, `!`, parentheses |
 
-## Condition types — all 13
+## Condition types — all 16
 
 ```
-ContainedIn   Contains   Equals   GreaterThan   GreaterThanEqualTo   IsEmpty
-IsNotEmpty    LessThan   LessThanEqualTo   NotContainedIn   NotContains
-NotEquals     RegexMatch
+ContainedIn   Contains   EndsWith   Equals   GreaterThan   GreaterThanEqualTo
+IsEmpty       IsNotEmpty   LessThan   LessThanEqualTo   NotContainedIn
+NotContains   NotEquals   NotRegexMatch   RegexMatch   StartsWith
 ```
 
-There is no `Exists`, no `Matches`, no `In`, and no `NotRegexMatch`. Use `IsNotEmpty` for
+`StartsWith`, `EndsWith` and `NotRegexMatch` ship from `1.3.0`.
+
+There is no `Exists`, no `Matches` and no `In`. Use `IsNotEmpty` for
 presence, and `!` in `eval_expression` for negation.
 
 `condition.value` keeps its JSON type: `true` and `"true"` are different questions.

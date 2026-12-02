@@ -102,7 +102,7 @@ const config = {
             featureList: [
               'Evaluates OpenTofu and Terraform plan JSON',
               'Policies are JSON documents, not code',
-              'Thirteen condition types',
+              'Sixteen condition types',
               'Reads Kubernetes manifests, Infracost breakdowns and any JSON or YAML document',
               'Exit-code contract that separates a policy failure from an engine error',
               'Reports a check that could not run as unevaluated rather than as a pass',

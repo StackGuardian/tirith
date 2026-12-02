@@ -8,16 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
 ### Added
 - `terraform_plan`: `terraform_resource_type` accepts a glob for the `attribute`, `action` and
   `count` operations, so `azurerm_*` selects every azurerm resource and leaves the others in a
   mixed plan alone. `exclude_resource_types` entries may be globs as well, and the list applies
-  to any glob, not only `*`. An exact type behaves as before.
+  to any glob, not only `*`. An exact type behaves as before. (#422)
+- `core`: `StartsWith` and `EndsWith` evaluators. (#400)
+- `core`: `NotRegexMatch` evaluator, the negation of `RegexMatch`. (#394)
+- Agent skills: `tirith-migrate` translates Sentinel and Azure Policy definitions into Tirith
+  policies, and `tirith-standards` generates a starting policy set from an existing Terraform or
+  OpenTofu repository. Both install with `skill.sh` next to `tirith-policies`. (#361)
+- `tirith ui`: an "RDS is not public" example in the Playground. (#399)
 
 ### Fixed
 - `terraform_plan`: a bare-string `exclude_resource_types` now matches whole types. It is split
   on commas and spaces, and each entry must match the type exactly or as a glob. Before, it was a
-  substring test, so `"aws_s3_bucket_policy"` excluded `aws_s3_bucket` as well.
+  substring test, so `"aws_s3_bucket_policy"` excluded `aws_s3_bucket` as well. (#422)
+- `kubernetes`: a policy missing `kubernetes_kind` or `attribute_path` now reports the error.
+  Before, the error was dropped and the evaluator produced no result. (#413)
+- `json`, `kubernetes`, `terraform_plan`: the "operation_type is not supported" error now quotes
+  the operation it got. (#386)
 
 
 ## [1.2.1] - 2026-09-08

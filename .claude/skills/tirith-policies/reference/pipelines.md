@@ -25,7 +25,7 @@ answer and the job hangs instead of failing. Locally you can leave it off.
 ## Install
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 Not PyPI: `pip install tirith` fetches an unrelated project. Pin the tag so a job cannot change
@@ -90,7 +90,7 @@ policy:
   image: python:3.12
   needs: [plan]
   script:
-    - pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+    - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
     - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
@@ -116,7 +116,7 @@ pipelines:
       - step:
           name: Policy gate
           script:
-            - pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+            - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
             - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
@@ -129,7 +129,7 @@ stage('Policy gate') {
   steps {
     script {
       def code = sh(returnStatus: true, script: '''
-        pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+        pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
         tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
       ''')
       if (code == 3)      { error('Tirith: a policy refused this change.') }
@@ -148,7 +148,7 @@ stage('Policy gate') {
   displayName: Terraform plan
 
 - script: |
-    pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+    pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
     tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
   displayName: Policy gate
 ```
@@ -166,7 +166,7 @@ jobs:
     steps:
       - checkout
       - attach_workspace: {at: .}
-      - run: pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+      - run: pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
       - run: tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
@@ -177,7 +177,7 @@ Persist `plan.json` to the workspace from the plan job.
 Anything that can run a container and produce a plan works the same way, including a cron job:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 

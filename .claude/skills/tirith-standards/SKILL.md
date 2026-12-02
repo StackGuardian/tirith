@@ -14,7 +14,7 @@ This skill turns a repository you already have into that policy set.
 ## Vocabulary comes from `tirith-policies`
 
 Do not write policy JSON from memory. Read `../tirith-policies/reference/schema.md` for the
-closed list of providers, operations, argument keys and the thirteen condition types. If that
+closed list of providers, operations, argument keys and the sixteen condition types. If that
 skill is not installed, fetch `https://stackguardian.github.io/tirith/llms.txt` and follow it to
 the schema page. Everything below assumes that vocabulary.
 

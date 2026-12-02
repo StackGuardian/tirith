@@ -18,7 +18,7 @@ Summary: Learn how Tirith simplifies security, governance, and compliance for in
 
 Explore a failing evaluation down to the resource that caused it, assemble policies from a form, and
 experiment in a playground with worked examples. Install it with
-`pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.2.1'` and run
+`pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.3.0'` and run
 `tirith ui` — see
 [the interactive interface](tirith-usage/interactive-interface.md).
 
@@ -89,22 +89,22 @@ Run the following command in your terminal to install Tirith directly from the G
 pinned to a released tag:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 Pin the tag rather than tracking the default branch, so an install today and an install next month
-give you the same tool. `1.2.1` is the newest tag;
+give you the same tool. `1.3.0` is the newest tag;
 `git ls-remote --tags https://github.com/StackGuardian/tirith.git` lists them all.
 
 To use [the interactive interface](../tirith-usage/interactive-interface.md) as well, install the
 optional extra, which needs Python 3.9 or newer:
 
 ```bash
-pip install "py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 ### Step 2: Verify Installation
-Once installed, verify that Tirith is working by checking its version. You should see `1.2.1`,
+Once installed, verify that Tirith is working by checking its version. You should see `1.3.0`,
 which confirms both that the install succeeded and that you got the tag you asked for.
 ```bash
 tirith --version
@@ -1396,7 +1396,7 @@ def provide(provider_args: dict, input_data) -> list[dict]:
     """Turn a document into values a condition can be run against."""
 ```
 
-It receives the `provider_args` from an evaluator and the parsed input document, and it returns a list of outputs: `{"value": ...}` for something a condition can judge, or `{"value": ProviderError(severity_value=1), "err": "..."}` for something it could not find. That is the entire contract. The thirteen conditions, `eval_expression`, `error_tolerance`, the result document, the exit codes and every CI integration already work on top of it. `kubernetes/handler.py` is about fifty lines, and it is a complete provider.
+It receives the `provider_args` from an evaluator and the parsed input document, and it returns a list of outputs: `{"value": ...}` for something a condition can judge, or `{"value": ProviderError(severity_value=1), "err": "..."}` for something it could not find. That is the entire contract. The sixteen conditions, `eval_expression`, `error_tolerance`, the result document, the exit codes and every CI integration already work on top of it. `kubernetes/handler.py` is about fifty lines, and it is a complete provider.
 
 [NOTE] How a provider is registered
 There is no plugin discovery and no entry point to hook: `PROVIDERS_DICT` in `src/tirith/providers/__init__.py` is a literal dictionary, so a new provider is a module plus one line in that dict. In practice that means a pull request, or a fork you install from your own git URL. Making providers loadable from outside the package is a real request and worth opening an issue for if you need it.
@@ -1420,7 +1420,7 @@ Everything above is the same shape as what ships today: a plan, a manifest, an e
 
 An AI agent with tools is a system that proposes changes and then applies them. Before it calls a tool, there is a document describing what it is about to do: which tool, which arguments, what it costs, what it can reach. That is a plan, in every sense that matters to a policy engine, and today almost nothing sits between an agent's intention and its action.
 
-**A provider for agent runtime decisions** would let the rules be written the same way the rest of your governance is: this agent may not call a tool that writes to production, may not spend beyond a threshold in one run, may not touch a resource outside its blast radius, may not act at all without a plan a human approved. The same thirteen conditions, the same expression grammar, the same verdict and exit code, evaluated before the call rather than in a review afterwards.
+**A provider for agent runtime decisions** would let the rules be written the same way the rest of your governance is: this agent may not call a tool that writes to production, may not spend beyond a threshold in one run, may not touch a resource outside its blast radius, may not act at all without a plan a human approved. The same sixteen conditions, the same expression grammar, the same verdict and exit code, evaluated before the call rather than in a review afterwards.
 
 This is **aspirational**. There is no such provider, it is not on the [roadmap](https://stackguardian.github.io/tirith/roadmap/) with a date, and it is written down here because it is the clearest example of the point: the engine does not care what the document is about. If you are building agent infrastructure and want a policy layer with a real evaluator behind it rather than a prompt asking a model to behave, this is worth a conversation.
 
@@ -1479,11 +1479,13 @@ Returns the planned (`change.after`) value of an attribute for every instance of
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to match (e.g. `aws_s3_bucket`), or `*` to match every type. |
+| `terraform_resource_type` | yes | Resource type to match (e.g. `aws_s3_bucket`), or a glob: `*` for every type, `azurerm_*` for every type of one provider. |
 | `terraform_resource_attribute` | yes | Attribute to read. A plain top-level key (`force_destroy`), a dotted path (`tags.costcenter`), or a path containing `.*.` to iterate over a list (`ebs_block_device.*.encrypted`). |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one value per matching resource instance. With a `.*.` wildcard, one value per list element; list elements that lack the attribute contribute `null`, so they are still evaluated. The value is whatever the attribute holds in the plan — scalar, list, or dict.
+
+Data sources whose read is deferred to apply appear in `resource_changes` with `mode: "data"`, and they match the type and globs like managed resources. A provider-wide glob such as `azurerm_*` therefore also selects those `data.azurerm_*` entries.
 
 **On a miss:**
 
@@ -1528,8 +1530,8 @@ Returns the actions Terraform plans to take on every instance of a resource type
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to match, or `*` for every type. |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `terraform_resource_type` | yes | Resource type to match, or a glob (`*`, `azurerm_*`). |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one string per action per matching resource instance (a resource with actions `["delete", "create"]` yields two values).
 
@@ -1569,8 +1571,8 @@ Counts the instances of a resource type in `resource_changes`.
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to count, or `*` for every type. |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `terraform_resource_type` | yes | Resource type to count, or a glob (`*`, `azurerm_*`). |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** a single integer. A type with no instances returns `0` — this operation never produces a "not found" error.
 
@@ -1598,7 +1600,7 @@ Returns, for each resource of a type, the resource types named in its explicit `
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to inspect. Omitting it produces a severity 99 error. |
+| `terraform_resource_type` | yes | Exact resource type to inspect. Globs are not supported: `azurerm_*` is reported as not found (severity 1). Omitting it produces a severity 99 error. |
 
 **Returns:** one list of resource-type strings per matching resource (only the type part of each `depends_on` entry, i.e. `aws_s3_bucket.example` becomes `aws_s3_bucket`). A resource without `depends_on` yields an empty list.
 
@@ -1639,7 +1641,7 @@ Inspects references between resources (a reference is created when one resource'
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | The resource type under inspection. |
+| `terraform_resource_type` | yes | The exact resource type under inspection. Globs are not supported: `azurerm_*` is reported as not found (severity 1). |
 | `referenced_by` | no | A resource type that should point **at** `terraform_resource_type`. |
 | `references_to` | no | A resource type that `terraform_resource_type` should point **to**. |
 
@@ -2235,7 +2237,7 @@ Source: https://stackguardian.github.io/tirith/docs/tirith-reference/evaluators/
 Summary: Complete reference for all Tirith condition types, their parameters, type handling, and pass/fail semantics.
 ==============================================================================
 
-Every evaluator in a Tirith policy applies a **condition** to one or more values extracted by a provider. This page is the complete reference for all 13 condition types, including exactly how each one treats strings, numbers, lists, dictionaries, and `null`.
+Every evaluator in a Tirith policy applies a **condition** to one or more values extracted by a provider. This page is the complete reference for all 15 condition types, including exactly how each one treats strings, numbers, lists, dictionaries, and `null`.
 
 ## Anatomy of a condition
 
@@ -2259,7 +2261,7 @@ The `condition` object accepts three keys:
 
 | Key | Required | Meaning |
 | --- | --- | --- |
-| `type` | yes | One of the 13 evaluator names listed below. The name is case-sensitive. |
+| `type` | yes | One of the 15 evaluator names listed below. The name is case-sensitive. |
 | `value` | yes, except for `IsEmpty` and `IsNotEmpty`, which ignore it | The value the extracted input is compared against. Any JSON type is accepted; each evaluator defines which types it supports. |
 | `error_tolerance` | no (default `0`) | The maximum provider error severity that is *skipped* instead of failing the evaluator. See [Error Tolerance](../tirith-policies/tirith-policy-error-tolerance.md). |
 
@@ -2299,6 +2301,9 @@ Without `--fail-on-error`, the process exits **0** regardless of the verdict; th
 | [`IsEmpty`](#isempty) | input is `null`, `""`, `[]`, or `{}` | ignored | returns false for numbers and booleans (never an error) |
 | [`IsNotEmpty`](#isnotempty) | input is a **non-empty string, list, or dictionary** | ignored | returns false for numbers, booleans, and `null` |
 | [`RegexMatch`](#regexmatch) | the pattern is found in the input | string (regular expression) | returns false for non-string/list/dict input; invalid pattern returns false with the regex error message |
+| [`NotRegexMatch`](#notregexmatch) | the pattern is **not** found in the input | string (regular expression) | returns false for non-string/list/dict input; invalid pattern returns false with the regex error message |
+| [`StartsWith`](#startswith) | the input starts with the condition string | string | returns false for non-string input and names its type |
+| [`EndsWith`](#endswith) | the input ends with the condition string | string | returns false for non-string input and names its type |
 | [`ContainedIn`](#containedin) | the input value occurs inside the condition value | string, list, or dictionary | returns false with an "unsupported data type" message |
 | [`NotContainedIn`](#notcontainedin) | the input value does **not** occur inside the condition value | string, list, or dictionary | returns false (not true) with an "unsupported data type" message |
 | [`Contains`](#contains) | the condition value occurs inside the input value | any JSON (input must be string, list, or dictionary) | returns false with an "unsupported data type" message |
@@ -2436,6 +2441,52 @@ An **invalid pattern** does not abort the run: the check returns false and the m
 | `"us-east-1"` | passes |
 | `"eu-central-1"` | fails |
 | `42` (against pattern `"4"`) | fails — numbers are not coerced |
+
+## NotRegexMatch
+
+The exact negation of [`RegexMatch`](#regexmatch), passing when the regular expression in `condition.value` is **not** found anywhere in the input value. Like `RegexMatch`, it requires a string, list, or dictionary input, and a string pattern.
+
+If the input is an unsupported data type (like a number or boolean), the check **fails** (it returns false, it does not pass). An invalid pattern also returns false and the message carries the regex error.
+
+```json
+"condition": { "type": "NotRegexMatch", "value": "^us-(east|west)-[12]$" }
+```
+
+| Input value | Result |
+| --- | --- |
+| `"eu-central-1"` | passes |
+| `"us-east-1"` | fails |
+| `42` (against pattern `"4"`) | fails — numbers are not coerced |
+
+## StartsWith
+
+Passes when the input string starts with `condition.value`. Matching is case-sensitive; an empty condition string matches every string. Non-string input returns false with a message naming its type.
+
+```json
+"condition": { "type": "StartsWith", "value": "acme-" }
+```
+
+| Input value | Result |
+| --- | --- |
+| `"acme-bucket"` | passes |
+| `"other-bucket"` | fails |
+| `"anything"` with condition value `""` | passes |
+| `42` | fails — message names `int` |
+
+## EndsWith
+
+Passes when the input string ends with `condition.value`. Matching is case-sensitive; an empty condition string matches every string. Non-string input returns false with a message naming its type.
+
+```json
+"condition": { "type": "EndsWith", "value": "-hardened" }
+```
+
+| Input value | Result |
+| --- | --- |
+| `"ami-hardened"` | passes |
+| `"ami-default"` | fails |
+| `"anything"` with condition value `""` | passes |
+| `42` | fails — message names `int` |
 
 ## ContainedIn
 
@@ -2852,7 +2903,7 @@ passed. This is the flag that makes the command usable as a CI gate; the full co
 
 ### `--version`
 
-Prints the version number (for example `1.2.1`) and exits `0`.
+Prints the version number (for example `1.3.0`) and exits `0`.
 
 ## Output streams
 
@@ -2882,7 +2933,7 @@ tirith fmt .tirith/policies     # rewrite it into the canonical layout
 Both commands shipped in `1.2.1`. On `1.2.0` or earlier, upgrade:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 ## `tirith lint`
@@ -2893,7 +2944,7 @@ disagree, and it catches the class of mistake that otherwise reaches CI looking 
 infrastructure violation:
 
 - a condition `type` that does not exist, against the closed list of
-  [thirteen conditions](../tirith-reference/evaluators.md)
+  [sixteen conditions](../tirith-reference/evaluators.md)
 - a `provider_args` key that belongs to a different provider than the one in
   `meta.required_provider`
 - an evaluator that `eval_expression` never names, so it is computed and then discarded
@@ -3295,7 +3346,7 @@ policy:
   image: python:3.12
   needs: [plan]
   script:
-    - pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+    - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
     - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
@@ -3305,7 +3356,7 @@ will never come, and the job hangs instead of failing.
 
 Tirith is **not on PyPI** — `pip install tirith` installs an unrelated project of the same name.
 Install from git, and pin a tag rather than tracking the default branch so a CI job cannot change
-behaviour underneath you. `1.2.1` is the newest tag;
+behaviour underneath you. `1.3.0` is the newest tag;
 `git ls-remote --tags https://github.com/StackGuardian/tirith.git` lists them. Python 3.8 or newer.
 
 To evaluate your organization's policies instead of the committed files, swap the last line for
@@ -3318,7 +3369,7 @@ policy:
   variables:
     SG_ORG: my-org       # SG_API_TOKEN comes from a masked CI/CD variable
   script:
-    - pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+    - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
     - tirith platform check --workflow-id my-repo --input-path plan.json --fail-on-error
 ```
 
@@ -3330,7 +3381,7 @@ Nothing above is GitLab-specific: any runner that can execute a container and pr
 the same way. The recipe is always the same three steps —
 
 1. produce the input document (`terraform show -json tfplan > plan.json`);
-2. `pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"`;
+2. `pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"`;
 3. `tirith -policy-path <policies> -input-path plan.json --fail-on-error`
 
 — and gate the job on the exit code, which every CI system does by default for a non-zero exit.
@@ -3358,7 +3409,7 @@ pipelines:
       - step:
           name: Policy gate
           script:
-            - pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+            - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
             - tirith lint .tirith/policies
             - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
@@ -3468,7 +3519,7 @@ pipeline should pay to install an interface they never open. It needs Python 3.9
 Tirith itself still supports 3.8.
 
 ```bash
-pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.2.1'
+pip install 'py-tirith[tui] @ git+https://github.com/StackGuardian/tirith.git@1.3.0'
 ```
 
 Tirith is not on PyPI — `pip install py-tirith` finds nothing and `pip install tirith` installs an
@@ -3761,7 +3812,7 @@ with a small context window pays for only what the task needs.
 | File | |
 |---|---|
 | `SKILL.md` | Turning an intent into valid policy JSON: provider, operation, condition, expression |
-| `reference/schema.md` | The closed vocabulary. Thirteen condition types, each provider's operations, and the argument key that differs per provider |
+| `reference/schema.md` | The closed vocabulary. Sixteen condition types, each provider's operations, and the argument key that differs per provider |
 | `reference/validate.md` | The mistakes that produce a policy which looks right and gates nothing |
 | `reference/verdicts.md` | Reading a result document and an exit code |
 | `reference/terraform-plan.md` | The Terraform and OpenTofu plan provider |

@@ -177,7 +177,7 @@ pip install -e .
 
 ```
 tirith --version
-tirith 1.2.1
+tirith 1.3.0
 ```
 
 Congratulations! Tirith has been setup in your system

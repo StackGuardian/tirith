@@ -70,7 +70,7 @@ uses them. The CLI dispatches `lint`, `fmt`, `ui` and `platform`.
 `pip install py-tirith` finds nothing. Install from git, pinned to a tag:
 
 ```bash
-pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 ```
 
 Every pipeline is the same three pieces: a policy under `.tirith/policies/`, the plan as JSON, and
@@ -99,7 +99,7 @@ which is all the action does underneath. Plan in one job, gate in the next, and 
 between them as an artifact:
 
 ```yaml
-- pip install "git+https://github.com/StackGuardian/tirith.git@1.2.1"
+- pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"
 - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
