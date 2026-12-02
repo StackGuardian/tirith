@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+### Added
+- `terraform_plan`: `terraform_resource_type` accepts a glob for the `attribute`, `action` and
+  `count` operations, so `azurerm_*` selects every azurerm resource and leaves the others in a
+  mixed plan alone. `exclude_resource_types` entries may be globs as well, and the list applies
+  to any glob, not only `*`. An exact type behaves as before.
 
 
 ## [1.2.1] - 2026-09-08

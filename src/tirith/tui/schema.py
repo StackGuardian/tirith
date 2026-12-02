@@ -60,7 +60,16 @@ class Provider(NamedTuple):
 _RESOURCE_TYPE = Arg(
     "terraform_resource_type",
     True,
-    "Resource type to match, or '*' for every type.",
+    "Resource type to match.",
+    placeholder="aws_s3_bucket",
+)
+
+# `attribute`, `count` and `action` match the type as a glob; the dependency and reference
+# operations still compare it exactly.
+_RESOURCE_TYPE_PATTERN = Arg(
+    "terraform_resource_type",
+    True,
+    "Resource type to match. Globs work: '*' for every type, 'azurerm_*' for one provider.",
     placeholder="aws_s3_bucket",
 )
 
@@ -71,7 +80,7 @@ _RESOURCE_TYPE = Arg(
 _EXCLUDE_RESOURCE_TYPES = Arg(
     "exclude_resource_types",
     False,
-    "Resource types to skip. Only consulted when the type is '*'.",
+    "Resource types to skip; globs work. Ignored when the type above is an exact type.",
     placeholder='["aws_iam_policy"]',
 )
 
@@ -95,7 +104,7 @@ PROVIDERS: Dict[str, Provider] = {
                 "attribute",
                 "Value of an attribute on every matching resource.",
                 [
-                    _RESOURCE_TYPE,
+                    _RESOURCE_TYPE_PATTERN,
                     Arg(
                         "terraform_resource_attribute",
                         True,
@@ -108,12 +117,12 @@ PROVIDERS: Dict[str, Provider] = {
             Operation(
                 "count",
                 "How many resources of a type the plan changes.",
-                [_RESOURCE_TYPE, _EXCLUDE_RESOURCE_TYPES],
+                [_RESOURCE_TYPE_PATTERN, _EXCLUDE_RESOURCE_TYPES],
             ),
             Operation(
                 "action",
                 "The planned actions (create / update / delete / no-op) per resource.",
-                [_RESOURCE_TYPE, _EXCLUDE_RESOURCE_TYPES],
+                [_RESOURCE_TYPE_PATTERN, _EXCLUDE_RESOURCE_TYPES],
             ),
             Operation(
                 "direct_dependencies",

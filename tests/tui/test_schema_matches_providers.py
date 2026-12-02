@@ -116,11 +116,14 @@ def test_terraform_operations_that_honour_exclude_resource_types_all_declare_it(
 
     Counted from the source: each branch that consults the name needs it in the table.
     """
-    # Code lines only: each branch carries a comment naming the argument as well, so counting
-    # every mention doubles the real figure.
+    # Each honouring branch passes the list to the shared matcher; its definition is not a branch.
     source = _handler_source("terraform_plan")
     honouring = sum(
-        1 for line in source.splitlines() if "in exclude_resource_types" in line and not line.strip().startswith("#")
+        1
+        for line in source.splitlines()
+        if "_is_resource_type_selected(" in line
+        and "exclude_resource_types" in line
+        and not line.strip().startswith(("#", "def "))
     )
 
     declared = [

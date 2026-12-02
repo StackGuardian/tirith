@@ -43,9 +43,9 @@ Returns the planned (`change.after`) value of an attribute for every instance of
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to match (e.g. `aws_s3_bucket`), or `*` to match every type. |
+| `terraform_resource_type` | yes | Resource type to match (e.g. `aws_s3_bucket`), or a glob: `*` for every type, `azurerm_*` for every type of one provider. |
 | `terraform_resource_attribute` | yes | Attribute to read. A plain top-level key (`force_destroy`), a dotted path (`tags.costcenter`), or a path containing `.*.` to iterate over a list (`ebs_block_device.*.encrypted`). |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one value per matching resource instance. With a `.*.` wildcard, one value per list element; list elements that lack the attribute contribute `null`, so they are still evaluated. The value is whatever the attribute holds in the plan — scalar, list, or dict.
 
@@ -92,8 +92,8 @@ Returns the actions Terraform plans to take on every instance of a resource type
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to match, or `*` for every type. |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `terraform_resource_type` | yes | Resource type to match, or a glob (`*`, `azurerm_*`). |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one string per action per matching resource instance (a resource with actions `["delete", "create"]` yields two values).
 
@@ -133,8 +133,8 @@ Counts the instances of a resource type in `resource_changes`.
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to count, or `*` for every type. |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip. Only applied when `terraform_resource_type` is `*`. |
+| `terraform_resource_type` | yes | Resource type to count, or a glob (`*`, `azurerm_*`). |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** a single integer. A type with no instances returns `0` — this operation never produces a "not found" error.
 
