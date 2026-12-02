@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mixed plan alone. `exclude_resource_types` entries may be globs as well, and the list applies
   to any glob, not only `*`. An exact type behaves as before.
 
+### Fixed
+- `terraform_plan`: a bare-string `exclude_resource_types` now matches whole types. It is split
+  on commas and spaces, and each entry must match the type exactly or as a glob. Before, it was a
+  substring test, so `"aws_s3_bucket_policy"` excluded `aws_s3_bucket` as well.
+
 
 ## [1.2.1] - 2026-09-08
 

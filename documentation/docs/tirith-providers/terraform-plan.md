@@ -51,9 +51,11 @@ Returns the planned (`change.after`) value of an attribute for every instance of
 |---|---|---|
 | `terraform_resource_type` | yes | Resource type to match (e.g. `aws_s3_bucket`), or a glob: `*` for every type, `azurerm_*` for every type of one provider. |
 | `terraform_resource_attribute` | yes | Attribute to read. A plain top-level key (`force_destroy`), a dotted path (`tags.costcenter`), or a path containing `.*.` to iterate over a list (`ebs_block_device.*.encrypted`). |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one value per matching resource instance. With a `.*.` wildcard, one value per list element; list elements that lack the attribute contribute `null`, so they are still evaluated. The value is whatever the attribute holds in the plan — scalar, list, or dict.
+
+Data sources whose read is deferred to apply appear in `resource_changes` with `mode: "data"`, and they match the type and globs like managed resources. A provider-wide glob such as `azurerm_*` therefore also selects those `data.azurerm_*` entries.
 
 **On a miss:**
 
@@ -99,7 +101,7 @@ Returns the actions Terraform plans to take on every instance of a resource type
 | Parameter | Required | Description |
 |---|---|---|
 | `terraform_resource_type` | yes | Resource type to match, or a glob (`*`, `azurerm_*`). |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** one string per action per matching resource instance (a resource with actions `["delete", "create"]` yields two values).
 
@@ -140,7 +142,7 @@ Counts the instances of a resource type in `resource_changes`.
 | Parameter | Required | Description |
 |---|---|---|
 | `terraform_resource_type` | yes | Resource type to count, or a glob (`*`, `azurerm_*`). |
-| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). Only applied when `terraform_resource_type` is a glob. |
+| `exclude_resource_types` | no (default `[]`) | List of resource types to skip; entries may be globs (`azurerm_role_*`). A single string is split on commas and spaces. Only applied when `terraform_resource_type` is a glob. |
 
 **Returns:** a single integer. A type with no instances returns `0` — this operation never produces a "not found" error.
 
@@ -168,7 +170,7 @@ Returns, for each resource of a type, the resource types named in its explicit `
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | Resource type to inspect. Omitting it produces a severity 99 error. |
+| `terraform_resource_type` | yes | Exact resource type to inspect. Globs are not supported: `azurerm_*` is reported as not found (severity 1). Omitting it produces a severity 99 error. |
 
 **Returns:** one list of resource-type strings per matching resource (only the type part of each `depends_on` entry, i.e. `aws_s3_bucket.example` becomes `aws_s3_bucket`). A resource without `depends_on` yields an empty list.
 
@@ -209,7 +211,7 @@ Inspects references between resources (a reference is created when one resource'
 
 | Parameter | Required | Description |
 |---|---|---|
-| `terraform_resource_type` | yes | The resource type under inspection. |
+| `terraform_resource_type` | yes | The exact resource type under inspection. Globs are not supported: `azurerm_*` is reported as not found (severity 1). |
 | `referenced_by` | no | A resource type that should point **at** `terraform_resource_type`. |
 | `references_to` | no | A resource type that `terraform_resource_type` should point **to**. |
 

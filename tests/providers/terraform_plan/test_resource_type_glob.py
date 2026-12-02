@@ -189,3 +189,52 @@ def test_null_resource_type_is_not_found():
         MIXED_PLAN,
     )
     assert [item["value"].severity_value for item in outputs] == [1]
+
+
+def test_bare_string_exclude_splits_on_commas_and_spaces():
+    # `tirith ui` saves `a, b` as one string; on main the substring test excluded both types.
+    assert _selected_addresses("*", "azurerm_role_assignment, null_resource") == [
+        "azurerm_resource_group.tagged",
+        "azurerm_resource_group.untagged",
+        "aws_s3_bucket.logs",
+    ]
+    assert _selected_addresses("*", "azurerm_role_assignment null_resource") == _selected_addresses(
+        "*", ["azurerm_role_assignment", "null_resource"]
+    )
+
+
+def test_bare_string_exclude_matches_whole_types_not_substrings():
+    plan = {
+        "resource_changes": [
+            _change("aws_s3_bucket", "logs", {}),
+            _change("aws_s3_bucket_policy", "logs", {}),
+        ]
+    }
+    outputs = handler.provide(
+        {
+            "operation_type": "attribute",
+            "terraform_resource_type": "*",
+            "terraform_resource_attribute": "tags",
+            "exclude_resource_types": "aws_s3_bucket_policy",
+        },
+        plan,
+    )
+    assert [item["context"]["resource_address"] for item in outputs if "context" in item] == ["aws_s3_bucket.logs"]
+
+
+def test_glob_selects_deferred_data_source_reads():
+    plan = {
+        "resource_changes": [
+            {**_change("azurerm_resource_group", "tagged", {"tags": {"vaUCID": "1"}}), "mode": "managed"},
+            {**_change("azurerm_client_config", "current", {}, actions=("read",)), "mode": "data"},
+        ]
+    }
+    plan["resource_changes"][1]["address"] = "data.azurerm_client_config.current"
+    outputs = handler.provide(
+        {"operation_type": "attribute", "terraform_resource_type": "azurerm_*", "terraform_resource_attribute": "tags"},
+        plan,
+    )
+    assert [item["context"]["resource_address"] for item in outputs] == [
+        "azurerm_resource_group.tagged",
+        "data.azurerm_client_config.current",
+    ]
