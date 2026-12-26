@@ -113,7 +113,7 @@ const FEATURED = {
       id: 'gate',
       label: 'What it writes into the job',
       command:
-        'pip install "git+https://github.com/StackGuardian/tirith.git@1.3.0"\n' +
+        'pip install "git+https://github.com/StackGuardian/tirith.git@1.3.1"\n' +
         'tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error',
     },
   ],

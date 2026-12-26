@@ -109,10 +109,10 @@ pip install git+https://github.com/StackGuardian/tirith.git
 Pin a tag rather than tracking the default branch, so a CI job cannot change behaviour underneath you:
 
 ```
-pip install "git+https://github.com/StackGuardian/tirith.git@1.0.5"
+pip install "git+https://github.com/StackGuardian/tirith.git@1.3.1"
 ```
 
-`1.0.5` is the newest tag; `git ls-remote --tags https://github.com/StackGuardian/tirith.git` lists
+`1.3.1` is the newest tag; `git ls-remote --tags https://github.com/StackGuardian/tirith.git` lists
 them. Tirith is not on PyPI — `pip install tirith` installs an unrelated project of the same name, so
 install from git. Python 3.8 or newer.
 
@@ -177,7 +177,7 @@ pip install -e .
 
 ```
 tirith --version
-tirith 1.3.0
+tirith 1.3.1
 ```
 
 Congratulations! Tirith has been setup in your system
@@ -420,7 +420,7 @@ policy:
   image: python:3.12
   needs: [plan]
   script:
-    - pip install "git+https://github.com/StackGuardian/tirith.git@1.0.5"
+    - pip install "git+https://github.com/StackGuardian/tirith.git@1.3.1"
     - tirith -policy-path .tirith/policies -input-path plan.json --fail-on-error
 ```
 
